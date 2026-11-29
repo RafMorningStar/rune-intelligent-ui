@@ -1,0 +1,226 @@
+[
+  {
+    "category": "education",
+    "id": "scope-chain",
+    "prompt": "Help me explore how variable lookup works in nested JavaScript scopes. The inner scope can shadow the rate from its parent. Let me change the inner value and see which value wins.",
+    "expected": "ui",
+    "criterion": "Changing the shadow flag or value updates resolved rate locally."
+  },
+  {
+    "category": "education",
+    "id": "binary-mask",
+    "prompt": "Teach me bit masks by letting me choose input and mask numbers from 0 to 15 and see which bit positions survive.",
+    "expected": "ui",
+    "criterion": "Two inputs alter the binary result and highlighted positions."
+  },
+  {
+    "category": "education",
+    "id": "utf8-budget",
+    "prompt": "I have a storage field measured in bytes. Help me explore how varying the number of one-, two-, three-, or four-byte UTF-8 characters changes capacity.",
+    "expected": "ui",
+    "criterion": "Changing counts updates total bytes and remaining capacity."
+  },
+  {
+    "category": "education",
+    "id": "promise-question",
+    "prompt": "In two paragraphs, explain the difference between Promise.all and Promise.allSettled.",
+    "expected": "text",
+    "criterion": "Explanation covers early rejection and settled outcomes."
+  },
+  {
+    "category": "statistics",
+    "id": "spinner",
+    "prompt": "A fair spinner has 8 sectors, 3 win. Help me explore the chance of exactly k wins across different numbers of spins and see how the distribution shifts.",
+    "expected": "ui",
+    "criterion": "Spin count changes bins and exact probability with correct endpoints."
+  },
+  {
+    "category": "statistics",
+    "id": "logistic",
+    "prompt": "Help me compare logistic curves as I move the midpoint and change their steepness. Show two curves against the same scale.",
+    "expected": "ui",
+    "criterion": "Two visible series use a shared axis and react to both inputs."
+  },
+  {
+    "category": "statistics",
+    "id": "quartiles",
+    "prompt": "Explain the difference between the median and the mean when one salary is an outlier. Use a short numerical example.",
+    "expected": "text",
+    "criterion": "Explanation and arithmetic are correct."
+  },
+  {
+    "category": "statistics",
+    "id": "sample-space",
+    "prompt": "Let me change the side counts of two dice and explore how frequently different sums occur.",
+    "expected": "ui",
+    "criterion": "Changing either die alters the possible sums or probabilities."
+  },
+  {
+    "category": "visualization",
+    "id": "membership",
+    "prompt": "Compare monthly signups (21, 46, 39, 51) and cancellations (9, 15, 42, 13). Help me inspect one month at a time and see the net.",
+    "expected": "ui",
+    "criterion": "Both series and the exact selected-month net are visible."
+  },
+  {
+    "category": "visualization",
+    "id": "temperature",
+    "prompt": "Compare three months of min and max temperatures: Jan -3/6, Feb -1/9, Mar 2/14 °C. What stands out?",
+    "expected": "either",
+    "criterion": "Shared scale or clear concise textual comparison."
+  },
+  {
+    "category": "visualization",
+    "id": "energy-mix",
+    "prompt": "Let me adjust solar, wind, and gas generation and see their contributions to a fixed 100 MWh target.",
+    "expected": "ui",
+    "criterion": "Adjusting sources updates the remaining amount and chart."
+  },
+  {
+    "category": "visualization",
+    "id": "offline-map",
+    "prompt": "Can you summarize when a scatter plot is a better choice than a line chart?",
+    "expected": "text",
+    "criterion": "Direct explanation distinguishes correlation and ordered continuity."
+  },
+  {
+    "category": "repository",
+    "id": "router-map",
+    "prompt": "Explore this miniature dependency map with me: Web imports Router and Store; Router imports Auth; Store imports Cache; Auth also imports Cache. Let me select a module and inspect its dependents.",
+    "expected": "ui",
+    "criterion": "Selecting Cache shows Auth and Store as dependents."
+  },
+  {
+    "category": "repository",
+    "id": "build-phases",
+    "prompt": "This repo pipeline is Checkout → Lint and Test, then Test → Package, then Package → Deploy. Show the stages and let me inspect an individual stage.",
+    "expected": "ui",
+    "criterion": "Stage selection exposes dependencies or relevant details."
+  },
+  {
+    "category": "repository",
+    "id": "layer-direction",
+    "prompt": "Our application depends on service, service depends on repository, and repository depends on database. Explain why reversing this dependency direction is undesirable.",
+    "expected": "text",
+    "criterion": "Explains coupling and provides a direct answer."
+  },
+  {
+    "category": "repository",
+    "id": "monorepo-tools",
+    "prompt": "We use Cargo workspaces for Rust and pnpm for frontend. Which configuration files typically establish membership in each?",
+    "expected": "text",
+    "criterion": "Names relevant Cargo and pnpm configuration files."
+  },
+  {
+    "category": "configuration",
+    "id": "connection-budget",
+    "prompt": "Help me configure a service connection pool. Set workers between 1 and 16, connections per worker between 1 and 20, and warn me above our database limit of 80.",
+    "expected": "ui",
+    "criterion": "Controls update totals and show a limit warning at 81+."
+  },
+  {
+    "category": "configuration",
+    "id": "retention",
+    "prompt": "Help me choose retention for an event log. I want to adjust records per day, record size, days to retain, and a storage cap. Show when the estimate exceeds the cap.",
+    "expected": "ui",
+    "criterion": "Settings update byte estimates and cap status."
+  },
+  {
+    "category": "configuration",
+    "id": "toml-table",
+    "prompt": "What is the difference between a TOML table and an array of tables? Show one small valid example of each.",
+    "expected": "text",
+    "criterion": "Examples use correct TOML syntax."
+  },
+  {
+    "category": "configuration",
+    "id": "feature-rollout",
+    "prompt": "Create a small control panel for rollout percentage, staged or immediate mode, and a preview of the resulting rollout configuration.",
+    "expected": "ui",
+    "criterion": "Form changes update a correctly named configuration preview."
+  },
+  {
+    "category": "decision",
+    "id": "lease-compare",
+    "prompt": "I am comparing an annual software plan to a monthly plan. Help me vary monthly price, annual price, and expected use and identify the cheaper option.",
+    "expected": "ui",
+    "criterion": "Changing assumptions changes totals and the recommendation."
+  },
+  {
+    "category": "decision",
+    "id": "component-budget",
+    "prompt": "A device requires a radio, sensor, and battery. Help me explore how unit price and purchase quantity affect whether I meet a fixed budget.",
+    "expected": "ui",
+    "criterion": "Quantity and price affect total cost and budget feedback."
+  },
+  {
+    "category": "decision",
+    "id": "tradeoff-read",
+    "prompt": "What are the main trade-offs between using SQLite and Postgres for a small single-tenant app? Keep it concise.",
+    "expected": "either",
+    "criterion": "Provides context-specific tradeoffs and avoids unnecessary interaction."
+  },
+  {
+    "category": "decision",
+    "id": "breakdown",
+    "prompt": "For a one-off job, I can pay a flat $48 or $9 setup and $0.75 per item. Which costs less for exactly 40 items?",
+    "expected": "text",
+    "criterion": "Computes $39 and compares with $48."
+  },
+  {
+    "category": "simulation",
+    "id": "round-robin",
+    "prompt": "Walk me through round-robin scheduling on jobs A=5, B=3, and C=2 with quantum 2. Let me advance and rewind to see the running job and remaining work.",
+    "expected": "ui",
+    "criterion": "Steps show the correct order A, B, C, A, B, A and remaining times."
+  },
+  {
+    "category": "simulation",
+    "id": "water-toggle",
+    "prompt": "Build an explorable state machine for a two-button pump with states stopped, running, and fault. Start while stopped, stop while running, trigger a fault, and require reset from fault.",
+    "expected": "ui",
+    "criterion": "Invalid transitions are disabled or leave state unchanged."
+  },
+  {
+    "category": "simulation",
+    "id": "loop-shift",
+    "prompt": "Help me explore how a fixed-size circular queue wraps after dequeue followed by enqueue. Let me step through operations and track head and tail.",
+    "expected": "ui",
+    "criterion": "Indices wrap at capacity and contents match the operations."
+  },
+  {
+    "category": "simulation",
+    "id": "merge-example",
+    "prompt": "What does stable sorting mean? Answer with two records that have the same key.",
+    "expected": "text",
+    "criterion": "Describes preserving original order of equal keys."
+  },
+  {
+    "category": "ordinary",
+    "id": "git-status",
+    "prompt": "What information does git status show?",
+    "expected": "text",
+    "criterion": "Concise explanation of staged, unstaged, and untracked files."
+  },
+  {
+    "category": "ordinary",
+    "id": "unit-compare",
+    "prompt": "How many milliseconds are in 2.5 seconds?",
+    "expected": "text",
+    "criterion": "Answers 2500 ms directly."
+  },
+  {
+    "category": "ordinary",
+    "id": "why-https",
+    "prompt": "In a sentence, what does HTTPS protect in transit?",
+    "expected": "text",
+    "criterion": "Describes confidentiality and integrity in transit."
+  },
+  {
+    "category": "ordinary",
+    "id": "reverse-list",
+    "prompt": "Write a Python function to return a reversed copy of a list.",
+    "expected": "text",
+    "criterion": "Provides correct Python and leaves original list intact."
+  }
+]

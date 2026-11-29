@@ -89,7 +89,7 @@ opencode-plugin-runtime = { path = "../../crates/opencode-plugin-runtime" }
 opencode-plugin-spec = { path = "../../crates/opencode-plugin-spec" }
 project-icon = { path = "../../crates/project-icon" }
 rune-knobs.workspace = true
-rune-parts = { path = "../../crates/rune-parts", features = ["view"] }
+rune-parts = { path = "../../crates/rune-parts", features = ["view", "schema"] }
 # The plugins (`plugin_host`), run on Luau. mlua is rune-luau's own, named here for the bindings.
 rune-luau = { workspace = true, features = ["serde"] }
 mlua.workspace = true

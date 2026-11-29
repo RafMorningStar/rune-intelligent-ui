@@ -9,7 +9,7 @@ local ui = require("@opencode/ui")
 return plugin.defineWindow(function(ctx)
     ctx:AddCodeBlock({
         id = "outline",
-        languages = { "ui" },
+        languages = { "ui", "ui-live" },
         render = function(_view, props)
             return ui.genUi({ source = props.code, streaming = props.streaming })
         end,

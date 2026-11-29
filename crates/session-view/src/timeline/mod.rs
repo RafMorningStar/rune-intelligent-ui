@@ -173,7 +173,7 @@ impl RowSpec {
                         && let Some(Part::Text { text: body }) = a.parts.get(*part)
                     {
                         // Only a reply with a diagram in it follows the column's width.
-                        let dw = if body.contains("mermaid") { crate::genui::width(s).to_bits() } else { 0 };
+                        let dw = if body.contains("mermaid") || body.contains(rune_parts::live::LANG) { crate::genui::width(s).to_bits() } else { 0 };
                         let reveal = crate::line_reveal::reveal(k);
                         let line = (reveal, k.get(&crate::line_reveal::LINE_GROW).to_bits(), crate::line_reveal::feather(k).to_bits(), s.line_hold().shown(&a.id, *part), s.line_hold().paced(&a.id, *part));
                         // A code block's Copy shows its tick, its wrapping follows Settings and any
@@ -203,7 +203,7 @@ impl RowSpec {
                         // Display or inline math: the row's own version, which moves only when an
                         // equation it drew while that was still rendering finishes
                         // (`rune_kit::math::collect`).
-                        let has_math = rune_kit::math::may_have_math(body);
+                        let has_math = rune_kit::math::may_have_math(body) || (body.contains(rune_parts::live::LANG) && body.contains("\"math\""));
                         if has_math && let Some(m) = s.math_client() {
                             m.hold();
                         }
@@ -228,9 +228,12 @@ impl RowSpec {
                         // reply asks nothing, so its rows don't look.
                         let code = (!*live && body.contains('`')).then(|| s.code_links_version());
                         let videos = (!*live && opencode_kit::path::mentions_video(body)).then(|| (s.media_store().videos.version(), s.active_session_id().and_then(|id| s.session_directory(id))));
+                        let live_ui = body.contains(rune_parts::live::LANG).then(|| {
+                            (s.live_ui_origin(), s.live_ui().map(|store| store.row_revision(s.live_ui_origin(), &t.session, &self.key)), s.live_ui_can_draft())
+                        });
                         let scale_bits = crate::scroller::device_scale().to_bits();
                         let look = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), crate::style::hover_none());
-                        let ver = (&t.session, body.as_str(), *live, [pt.to_bits(), self.room_under(s).to_bits()], fade.to_bits(), look, self.streaming, find_ver, dw, s.diagrams().hidden_in(body), line, (copied, wrap, math_gen, pictures, footer, crate::style::content_w().to_bits(), scale_bits, chips, own, (code, videos)));
+                        let ver = (&t.session, body.as_str(), *live, [pt.to_bits(), self.room_under(s).to_bits()], fade.to_bits(), look, self.streaming, find_ver, dw, s.diagrams().hidden_in(body), line, (copied, wrap, math_gen, pictures, footer, crate::style::content_w().to_bits(), scale_bits, chips, own, (code, videos, live_ui)));
                         return rune::memo(self.key.clone(), ver, || {
                             ROW_BUILDS.set(ROW_BUILDS.get() + 1);
                             if has_math {

@@ -71,6 +71,7 @@ pub struct ViewState {
     pub line_hold: line_reveal::Hold,
     pub ends: jump::Ends,
     pub composer: composer::ComposerState,
+    pub live_ui: genui::live::Store,
     /// This window's part in display math: its wake and what it has seen finish.
     pub math: rune_kit::math::Client,
 }
@@ -101,6 +102,8 @@ macro_rules! delegate_view_state {
         fn line_hold_mut(&mut self) -> &mut $crate::line_reveal::Hold { &mut self.$field.line_hold }
         fn ends(&self) -> &$crate::jump::Ends { &self.$field.ends }
         fn ends_mut(&mut self) -> &mut $crate::jump::Ends { &mut self.$field.ends }
+        fn live_ui(&self) -> Option<&$crate::genui::live::Store> { Some(&self.$field.live_ui) }
+        fn live_ui_mut(&mut self) -> &mut $crate::genui::live::Store { &mut self.$field.live_ui }
         fn math_client(&self) -> Option<&rune_kit::math::Client> { Some(&self.$field.math) }
     };
 }
@@ -229,7 +232,7 @@ pub trait TimelineHost: Sized + 'static {
     /// Whether a plugin renders fenced code blocks of `language` (Desktop's `CodeBlock`): a
     /// reply's ```` ```ui ```` outlines draw as parts only while one does.
     fn code_block_lang(&self, language: &str) -> bool {
-        language == "ui"
+        matches!(language, "ui" | rune_parts::live::LANG)
     }
     /// The plugin's view of one such block, `code` its source between the fences, `key` its
     /// place in the reply; `native` is the host's own view of it (an outline), which the plugin
@@ -239,6 +242,15 @@ pub trait TimelineHost: Sized + 'static {
     fn code_block(&self, _p: &palette::Pal, _language: &str, _key: &str, _code: &str, _streaming: bool, _version: u64, native: El) -> Option<El> {
         Some(native)
     }
+
+    fn live_ui_origin(&self) -> &str { "" }
+    fn live_ui(&self) -> Option<&genui::live::Store> { None }
+    fn live_ui_mut(&mut self) -> &mut genui::live::Store {
+        // Optional for read-only embedders. Controls bind only if `live_ui` returns a store.
+        unreachable!("interactive surface requires a window store")
+    }
+    fn live_ui_can_draft(&self) -> bool { false }
+    fn live_ui_draft(&mut self, _text: &str, _tx: &mut rune::Tx) {}
 
     fn expanded(&self) -> &disclosure::Disclosures;
     fn expanded_mut(&mut self) -> &mut disclosure::Disclosures;

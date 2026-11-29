@@ -1,0 +1,5 @@
+Two singly linked lists share the tail. Reveal the optional skip pointer and select a node to inspect its outgoing links.
+
+```ui-live
+{"version":1,"state":[{"id":"selected","initial":"a"},{"id":"skip","initial":false}],"derived":[],"root":{"component":"section","id":"lists","label":"Two lists with a shared tail","children":[{"component":"toggle","id":"shortcut","label":"Show skip pointer","state":"skip"},{"component":"graph","id":"nodes","label":"Pointers","state":"selected","nodes":[{"id":"a","label":"A","row":0,"column":0},{"id":"b","label":"B","row":0,"column":1},{"id":"c","label":"C","row":1,"column":0},{"id":"x","label":"Shared X","row":1,"column":2},{"id":"y","label":"Shared Y","row":2,"column":2}],"edges":[{"from":"a","to":"b"},{"from":"b","to":"x"},{"from":"c","to":"x"},{"from":"x","to":"y"},{"from":"a","to":"x","when":{"op":"state","name":"skip"}}]},{"component":"text","id":"selection","value":{"op":"call","function":"concat","args":[{"op":"literal","value":"Selected node  "},{"op":"state","name":"selected"}]},"role":"metric"},{"component":"button","id":"reset","label":"Reset","action":{"action":"reset"}}]}}
+```

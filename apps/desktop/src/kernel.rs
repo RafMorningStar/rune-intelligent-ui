@@ -261,6 +261,7 @@ pub fn build() -> Kernel<App> {
         .register_slot(&crate::app::DISPLAY_HZ)
         .register_slot(&crate::app::OUTPUT_ERRORS)
         .register_slot(&crate::app::CODE_WRAP)
+        .register_slot(&crate::app::LIVE_UI)
         .register_slot(&crate::app::MATH)
         .register_slot(&crate::session_catalog::CATALOG)
         .register_slot(&crate::session::meta::flags::FLAGS)

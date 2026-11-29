@@ -81,6 +81,18 @@ row
 I'll start with the banner, since it's the part people see.
 "#;
 
+const POISSON_V2: &str = include_str!("../../../../../../docs/intelligent-ui/examples/phase-ii/poisson.md");
+const POISSON: &str = include_str!("../../../../../../docs/intelligent-ui/examples/poisson.md");
+const TREE: &str = include_str!("../../../../../../docs/intelligent-ui/examples/tree.md");
+const CONFIG: &str = include_str!("../../../../../../docs/intelligent-ui/examples/config.md");
+const SORTING: &str = include_str!("../../../../../../docs/intelligent-ui/examples/sorting.md");
+const ARCHITECTURE: &str = include_str!("../../../../../../docs/intelligent-ui/examples/architecture.md");
+const TEXT: &str = "`git commit` records staged changes in your local repository. `git push` sends local commits to a remote repository.";
+const INTERRUPTED: &str = "Start with a rate and a count.\n\n```ui-live\n{\"version\":1,\"state\":[";
+const MALFORMED: &str = include_str!("../../../../../../docs/intelligent-ui/examples/malformed.md");
+const INTERACTIVE_ASK: &str = "Help me understand the Poisson distribution interactively.";
+const INTERACTIVE_ID: &str = "msg_zzgenui3";
+
 const ASK_ID: &str = "msg_zzgenui0";
 const MIXED_ID: &str = "msg_zzgenui1";
 const PLAN_ID: &str = "msg_zzgenui2";
@@ -140,8 +152,20 @@ fn prompt(s: &mut App) {
     }
 }
 
+fn interactive(s: &mut App, question: &str, source: &str) {
+    let id = sid(s);
+    if let Some(t) = s.transcripts.get_mut(&id) {
+        t.messages.push(Message::User { id: ASK_ID.into(), text: question.to_owned() });
+    }
+    stream(s, INTERACTIVE_ID, source, 0.005);
+}
+
 fn open(s: &mut App, _: &mut Play<App>) {
     s.finish_stream();
+    if *s.fixture_run.variant == 2 {
+        interactive(s, INTERACTIVE_ASK, POISSON);
+        return;
+    }
     prompt(s);
     match *s.fixture_run.variant {
         1 => stream(s, MIXED_ID, MIXED, 0.06),
@@ -150,13 +174,24 @@ fn open(s: &mut App, _: &mut Play<App>) {
 }
 
 pub(crate) fn finish(s: &mut App, _: &mut Play<App>) {
+    drain(s);
+}
+
+fn drain(s: &mut App) {
     while let Some((_, ty, data)) = s.fixture_run.playback.pop_front() {
         s.apply_event(&ty, &data);
     }
 }
 
+fn fixture(s: &mut App, question: &str, source: &str) {
+    crate::open_scene(s);
+    s.finish_stream();
+    interactive(s, question, source);
+    drain(s);
+}
+
 pub const KEYS: &[Trigger] = &[replay(open), Trigger { key: 'f', label: "Finish the stream", run: finish }];
-pub const VARIANTS: &[(&str, usize)] = &[("Plan", 0), ("Mixed reply", 1)];
+pub const VARIANTS: &[(&str, usize)] = &[("Plan", 0), ("Mixed reply", 1), ("Interactive reply", 2)];
 
 rune_register::register!(crate::stories::STORY_LIST: crate::stories::Story = [
     crate::stories::Story::session("Timeline/Generative UI", KEYS).knobs(crate::stories::ROW_KNOBS).variants(VARIANTS),
@@ -170,6 +205,26 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
             add_mixed(s, &id);
         }
     }),
+    ("genui-live", |s| {
+        crate::open_scene(s);
+        s.finish_stream();
+        interactive(s, INTERACTIVE_ASK, POISSON);
+        drain(s);
+    }),
+    ("genui-live-v2", |s| { fixture(s, INTERACTIVE_ASK, POISSON_V2); }),
+    ("genui-live-stream", |s| {
+        crate::open_scene(s);
+        s.finish_stream();
+        let source = format!("{POISSON}\n{CONFIG}");
+        interactive(s, "Explain the distribution and build a configuration form.", &source);
+    }),
+    ("genui-tree", |s| { fixture(s, "Teach me binary search trees interactively.", TREE); }),
+    ("genui-config", |s| { fixture(s, "Help me configure my development environment.", CONFIG); }),
+    ("genui-architecture", |s| { fixture(s, "Visualize the Rune workspace dependencies.", ARCHITECTURE); }),
+    ("genui-sorting", |s| { fixture(s, "Explain bubble sort step by step.", SORTING); }),
+    ("genui-text", |s| { fixture(s, "What is the difference between git commit and git push?", TEXT); }),
+    ("genui-interrupted", |s| { fixture(s, "Start an interactive example.", INTERRUPTED); }),
+    ("genui-invalid", |s| { fixture(s, "Show an example of a rejected surface.", MALFORMED); }),
     ("genui-stream", |s| {
         crate::open_scene(s);
         s.finish_stream();

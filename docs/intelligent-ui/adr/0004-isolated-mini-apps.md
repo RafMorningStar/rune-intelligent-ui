@@ -1,0 +1,14 @@
+# ADR 0004 — An isolated execution lane for mini-apps
+
+Status — Research decision. Use native declarative UI now and evaluate a narrowly scoped worker if measurements show a gap.
+
+| Mechanism | Security and expressiveness | Delivery, cost, and maintenance |
+| --- | --- | --- |
+| Native Rune and vector shapes | A closed component and action set. Bounded shape and expression work gives a small attack surface and native focus. | Reuses the renderer. Lowest dependency and portability cost. Appropriate for charts, graph traces, and forms. |
+| MCP Apps | Tool-owned HTML resources and a brokered iframe contract. Security depends on origin isolation, CSP, and capability enforcement in the host. | Interoperable, with web rendering dependencies and a second accessibility path. The browser sidecar is large for this use alone. [MCP Apps specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx) |
+| Sandboxed JavaScript | QuickJS or an equivalent VM is expressive. It needs enforceable memory and work budgets plus a minimal native bridge. Ambient platform APIs would expand the boundary. | Small compared with a full WebView. Requires a portable runtime, an update process, and careful API versioning. |
+| WebAssembly worker | An explicit host import surface supports memory, fuel, and output limits. Display can still use typed Rune render data. | Rune's math implementation uses Wasmi on native and a worker on the web, with stack, fuel, and linear-memory limits. It demonstrates the model with a fixed module and narrow data boundary. [Pinned Rune math module](https://github.com/anomalyco/rune/blob/12e503cefdc236982062c10bb2458a3f4aa92666/crates/rune-kit/src/math/mod.rs) |
+| Isolated WebView | A sandboxed origin and broker can host full UI. Navigation, networking, storage, and tool bridges all need separate policy. | OS engines vary and Linux packaging adds dependencies. Behavior and verification costs are higher than a computation worker. |
+| Existing Luau plugin VM | It has a sandbox and a capability API intended for installed plugins. Model code would need a separate VM and an explicitly smaller import surface. | Reusing the plugin contract would mix trust boundaries. Use its resource-limit patterns as evidence. [Pinned Rune Luau runner](https://github.com/anomalyco/rune/tree/12e503cefdc236982062c10bb2458a3f4aa92666/crates/rune-luau) |
+
+Keep the trusted renderer declarative. A future computation worker should start with structured inputs, an allowlisted output schema, no ambient I/O, a finite lifetime, and measurable work and memory limits. Compare worker startup, interactivity, error recovery, and artifact size against the native corpus before adopting a generalized interpreter. The current examples warrant no second runtime prototype.

@@ -9,7 +9,13 @@ publish = false
 [features]
 default = []
 # Draws parts as Rune elements. Without it the crate is plain Rust: catalog, parser, checks.
-view = ["dep:rune"]
+view = ["dep:rune", "live"]
+# Validates and evaluates versioned interactive surfaces without linking Rune.
+live = ["dep:serde", "dep:serde_json"]
+schema = ["live", "dep:schemars"]
 
 [dependencies]
 rune = { workspace = true, optional = true, default-features = false }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { workspace = true, optional = true }
+schemars = { version = "1.2", optional = true }

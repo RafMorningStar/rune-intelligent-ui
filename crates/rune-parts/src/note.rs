@@ -36,7 +36,7 @@ pub(crate) fn fence_open(line: &str) -> Option<(char, usize, &str)> {
     (n >= 3 && !(c == '`' && info.contains('`'))).then_some((c, n, info))
 }
 
-fn fence_close(line: &str, c: char, n: usize) -> bool {
+pub(crate) fn fence_close(line: &str, c: char, n: usize) -> bool {
     let t = line.trim();
     line.len() - line.trim_start_matches(' ').len() <= 3 && t.len() >= n && t.chars().all(|x| x == c)
 }

@@ -125,9 +125,16 @@ impl App {
         };
         let (agent, model) = self.picked_choice();
         // The server's user message takes this id, so it replaces the local copy below.
+        let model_text = if command.is_none() && !wire.display.trim().is_empty()
+            && crate::plugin_host::surfaces::code_block_lang(self, rune_parts::live::LANG)
+        {
+            rune_parts::live::with_generation_hint(&text)
+        } else {
+            text.clone()
+        };
         let prompt = Prompt {
             id: Some(opencode_kit::client::message_id()),
-            text: text.clone(),
+            text: model_text,
             files: wire.files.into_iter().chain(context).chain(attachments::inputs(&self.composer_ext.attach.files)).collect(),
             agents: wire.agents,
             skills: wire.skills,

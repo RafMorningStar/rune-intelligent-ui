@@ -18,6 +18,8 @@
 mod catalog;
 mod check;
 mod html;
+#[cfg(feature = "live")]
+pub mod live;
 mod note;
 mod outline;
 #[cfg(feature = "view")]

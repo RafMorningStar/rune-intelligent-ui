@@ -10,7 +10,7 @@ use crate::{
     narrow, palette, pickers, plugin_host, popup, queue, quote, rewind, send_failed, settings,
     speech, subagents, tool_open, working,
 };
-use crate::app::CODE_WRAP;
+use crate::app::{CODE_WRAP, LIVE_UI};
 
 impl session_view::TimelineHost for App {
     fn knobs(&self) -> &rune_knobs::Knobs {
@@ -42,6 +42,33 @@ impl session_view::TimelineHost for App {
     }
     fn code_block(&self, p: &palette::Pal, language: &str, key: &str, code: &str, streaming: bool, version: u64, native: rune::El) -> Option<rune::El> {
         plugin_host::surfaces::code_block(self, p, language, key, code, streaming, version, native)
+    }
+    fn live_ui_origin(&self) -> &str { crate::servers::runtime::active(self).as_str() }
+    fn live_ui(&self) -> Option<&session_view::genui::live::Store> {
+        Some(self.kernel.slots.untracked(&LIVE_UI))
+    }
+    fn live_ui_mut(&mut self) -> &mut session_view::genui::live::Store {
+        self.kernel.slots.get_mut(&LIVE_UI)
+    }
+    fn live_ui_can_draft(&self) -> bool {
+        self.has_composer() && self.composer.text.is_empty() && self.composer.preedit().is_none()
+            && !self.kernel.slots.untracked(&crate::add_menu::ADD_MENU).shell() && self.queue_editing().is_none()
+            && !self.composer_ext.attach.any() && !crate::dictation::is_active(self)
+    }
+    fn live_ui_draft(&mut self, text: &str, tx: &mut Tx) {
+        if !self.live_ui_can_draft() {
+            return;
+        }
+        let mut draft = String::from("Explain the selected item from the previous interactive surface. The selection was:\n\n");
+        for line in text.lines() {
+            draft.push_str("> ");
+            draft.push_str(line);
+            draft.push('\n');
+        }
+        self.composer.insert(&draft);
+        self.composer.focused = true;
+        tx.focus("prompt", true);
+        tx.instant();
     }
     fn shell_output(&self, shell: &str) -> Option<&str> {
         self.kernel.slots.untracked(&crate::subagents::SHELLS).follow.output(shell)

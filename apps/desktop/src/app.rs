@@ -56,6 +56,7 @@ pub(crate) struct DisplayHz(pub(crate) std::cell::Cell<Option<f64>>);
 pub(crate) static DISPLAY_HZ: opencode_kernel::Slot<DisplayHz> = opencode_kernel::Slot::new();
 
 /// Per-code-block soft-wrap overrides keyed by `"{row_key}:{block_index}"` (the timeline's Wrap button).
+pub(crate) static LIVE_UI: opencode_kernel::Slot<session_view::genui::live::Store> = opencode_kernel::Slot::new();
 pub(crate) static CODE_WRAP: opencode_kernel::Slot<std::collections::HashMap<String, bool>> = opencode_kernel::Slot::new();
 /// This window's display math: its wake when an equation finishes, and its say in when cached
 /// bitmaps go (`rune_kit::math::Client`).

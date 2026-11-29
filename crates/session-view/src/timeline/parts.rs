@@ -670,7 +670,7 @@ pub fn markdown_view_find<S: TimelineHost>(s: &S, p: &Pal, row_key: &str, src: &
         };
         let seg_scope = format!("{row_key}-v-{}", range.start);
         // Only segments with a generated UI block need its own Find ranges.
-        if let Some(view) = crate::genui::reply(s, p, &seg_scope, segment, fade, streaming, hits.map(|_| (ranges.as_slice(), active)), &tips, links.clone()) {
+        if let Some(view) = crate::genui::reply_in(s, p, row_key, &seg_scope, src[..range.start].bytes().filter(|&b| b == b'\n').count(), segment, fade, streaming, hits.map(|_| (ranges.as_slice(), active)), &tips, links.clone()) {
             return view;
         }
         crate::style::markdown_styled_wrap::<S, _>(
