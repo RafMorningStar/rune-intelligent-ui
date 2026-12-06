@@ -251,6 +251,10 @@ pub trait TimelineHost: Sized + 'static {
     }
     fn live_ui_can_draft(&self) -> bool { false }
     fn live_ui_draft(&mut self, _text: &str, _tx: &mut rune::Tx) {}
+    fn live_ui_can_save(&self) -> bool { false }
+    fn live_ui_saved(&self, _surface: &str, _revision: Option<&str>) -> Option<serde_json::Value> { None }
+    fn live_ui_save(&mut self, _surface: &str, _revision: &str, _settings: Option<serde_json::Value>, _tx: &mut rune::Tx) {}
+    fn live_ui_storage_revision(&self) -> u64 { 0 }
 
     fn expanded(&self) -> &disclosure::Disclosures;
     fn expanded_mut(&mut self) -> &mut disclosure::Disclosures;

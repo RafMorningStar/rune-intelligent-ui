@@ -419,7 +419,7 @@ impl Validator {
     }
 }
 
-fn identifier(id: &str) -> bool {
+pub(super) fn identifier(id: &str) -> bool {
     let mut bytes = id.bytes();
     id.len() <= 48
         && bytes.next().is_some_and(|b| b.is_ascii_alphabetic())

@@ -109,6 +109,10 @@ pub enum Expr {
         count: Box<Expr>,
         value: Box<Expr>,
     },
+    Filter {
+        values: Box<Expr>,
+        when: Box<Expr>,
+    },
     Lookup {
         index: Box<Expr>,
         items: Vec<Expr>,
@@ -330,6 +334,19 @@ impl Expr {
                 }
                 Ok(Kind::Numbers)
             }
+            Self::Filter { values, when } => {
+                if child(values)? != Kind::Numbers {
+                    return Err("filter requires a numeric list");
+                }
+                let nested = TypeContext {
+                    loops: cx.loops + 1,
+                    ..*cx
+                };
+                if when.check(&nested, depth + 1, budget)? != Kind::Bool {
+                    return Err("filter requires a boolean predicate");
+                }
+                Ok(Kind::Numbers)
+            }
             Self::Lookup { index, items } => {
                 let Some((first, rest)) = items.split_first() else {
                     return Err("lookup requires a nonempty list");
@@ -417,6 +434,23 @@ impl Expr {
                     list.push(next?.number()?);
                 }
                 Value::Numbers(list)
+            }
+            Self::Filter { values: list, when } => {
+                let Value::Numbers(input) = child(list)? else {
+                    return None;
+                };
+                let mut kept = Vec::with_capacity(input.len());
+                for (at, value) in input.into_iter().enumerate() {
+                    loops.push(at);
+                    let result = when.evaluate_in(values, index, loops, limits, budget);
+                    loops.pop();
+                    match result? {
+                        Value::Bool(true) => kept.push(value),
+                        Value::Bool(false) => {}
+                        _ => return None,
+                    }
+                }
+                Value::Numbers(kept)
             }
             Self::Lookup { index, items } => {
                 let at = child(index)?.number()?;

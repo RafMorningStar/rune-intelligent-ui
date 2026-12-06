@@ -1,12 +1,14 @@
 use serde::Deserialize;
 
-use super::expr::{Expr, Value};
+use super::{Replacement, expr::{Expr, Value}};
 
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub(super) struct Document {
     pub version: u32,
+    #[serde(default)]
+    pub replace: Option<Replacement>,
     #[serde(default)]
     pub state: Vec<Variable>,
     #[serde(default)]

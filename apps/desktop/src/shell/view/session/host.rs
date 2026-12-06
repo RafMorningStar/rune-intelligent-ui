@@ -12,6 +12,9 @@ use crate::{
 };
 use crate::app::{CODE_WRAP, LIVE_UI};
 
+const LIVE_SETTINGS: (&str, &str) = ("opencode.global.dat", "rune.live-settings.v1");
+static LIVE_SETTINGS_REVISION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 impl session_view::TimelineHost for App {
     fn knobs(&self) -> &rune_knobs::Knobs {
         &self.diag.knobs
@@ -49,6 +52,38 @@ impl session_view::TimelineHost for App {
     }
     fn live_ui_mut(&mut self) -> &mut session_view::genui::live::Store {
         self.kernel.slots.get_mut(&LIVE_UI)
+    }
+    fn live_ui_can_save(&self) -> bool { crate::attended() }
+    fn live_ui_storage_revision(&self) -> u64 {
+        LIVE_SETTINGS_REVISION.load(std::sync::atomic::Ordering::Relaxed)
+    }
+    fn live_ui_saved(&self, surface: &str, revision: Option<&str>) -> Option<serde_json::Value> {
+        let stored = crate::storage::text(LIVE_SETTINGS.0, LIVE_SETTINGS.1)?;
+        if stored.len() > 64 * 1024 { return None; }
+        let doc: serde_json::Value = serde_json::from_str(&stored).ok()?;
+        let record = doc.get(surface)?;
+        if revision.is_some_and(|revision| record.get("revision").and_then(serde_json::Value::as_str) != Some(revision)) {
+            return None;
+        }
+        record.get("settings").cloned()
+    }
+    fn live_ui_save(&mut self, surface: &str, revision: &str, settings: Option<serde_json::Value>, tx: &mut Tx) {
+        if !crate::attended() { return; }
+        crate::storage::update(LIVE_SETTINGS.0, LIVE_SETTINGS.1, |all| {
+            if let Some(settings) = settings {
+                all.insert(surface.to_owned(), serde_json::json!({"saved": *self.now_ms, "revision": revision, "settings": settings}));
+            } else {
+                all.remove(surface);
+            }
+            while all.len() > 32 {
+                let oldest = all.iter().min_by_key(|(_, v)| v.get("saved").and_then(serde_json::Value::as_i64).unwrap_or(0))
+                    .map(|(key, _)| key.clone()).expect("more than 32 entries");
+                all.remove(&oldest);
+            }
+        });
+        LIVE_SETTINGS_REVISION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        crate::storage::wake_all();
+        tx.instant();
     }
     fn live_ui_can_draft(&self) -> bool {
         self.has_composer() && self.composer.text.is_empty() && self.composer.preedit().is_none()

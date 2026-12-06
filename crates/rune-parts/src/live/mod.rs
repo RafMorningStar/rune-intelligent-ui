@@ -2,6 +2,7 @@
 
 mod expr;
 mod fence;
+mod revision;
 mod schema;
 mod tree;
 mod validate;
@@ -10,6 +11,7 @@ use std::collections::BTreeMap;
 
 pub use expr::{Expr, Value};
 pub use fence::fence_matches;
+pub use revision::{Address, Migration, REVISABLE_VERSION, Rejection, Replacement, Revision, Revisions};
 pub use schema::{Action, Edge, Mark, Node, Series, TextRole, Vertex};
 pub use tree::Tree;
 use validate::{Domain, Validator};
@@ -67,6 +69,24 @@ impl Limits {
 pub struct Error {
     pub line: usize,
     pub message: String,
+    pub stage: ValidationStage,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ValidationStage {
+    Structure,
+    Semantics,
+    Resource,
+}
+
+impl ValidationStage {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Structure => "structure",
+            Self::Semantics => "semantics",
+            Self::Resource => "resource",
+        }
+    }
 }
 
 impl Error {
@@ -74,7 +94,12 @@ impl Error {
         Self {
             line: 1,
             message: message.into(),
+            stage: ValidationStage::Semantics,
         }
+    }
+
+    fn resource(message: &'static str) -> Self {
+        Self { stage: ValidationStage::Resource, ..Self::new(message) }
     }
 }
 
@@ -87,6 +112,8 @@ impl std::fmt::Display for Error {
 /// A validated document. It owns its schema and is independent of the host and the GPU.
 #[derive(Debug)]
 pub struct Surface {
+    version: u32,
+    replacement: Option<Replacement>,
     root: Node,
     initial: State,
     derived: Vec<schema::Derived>,
@@ -178,29 +205,78 @@ pub enum Effect {
 impl Surface {
     pub fn parse(source: &str, limits: Limits) -> Result<Self, Error> {
         if source.len() > limits.source_bytes {
-            return Err(Error::new("surface exceeds the payload limit"));
+            return Err(Error::resource("surface exceeds the payload limit"));
         }
         if !bounded_json_depth(source) {
-            return Err(Error::new("JSON nesting exceeds the wire limit of 64"));
+            return Err(Error::resource("JSON nesting exceeds the wire limit of 64"));
         }
         let document: schema::Document = serde_json::from_str(source).map_err(|error| Error {
             line: error.line().max(1),
+            stage: ValidationStage::Structure,
             message: format!(
                 "invalid JSON or surface schema near column {}",
                 error.column()
             ),
         })?;
-        if document.version != VERSION {
+        if !matches!(document.version, VERSION | REVISABLE_VERSION) {
             return Err(Error::new("unsupported surface version"));
         }
+        if document.replace.is_some() && document.version != REVISABLE_VERSION {
+            return Err(Error::new("replacement requires surface version 2"));
+        }
         let (initial, domains) = Validator::new(limits).document(&document)?;
-        Ok(Self {
+        let surface = Self {
+            version: document.version,
+            replacement: document.replace,
             root: document.root,
             initial: State(initial),
             derived: document.derived,
             domains,
             limits,
-        })
+        };
+        if let Some(replacement) = &surface.replacement {
+            replacement.validate(&surface)?;
+        }
+        Ok(surface)
+    }
+
+    pub fn revisable(&self) -> bool {
+        self.version == REVISABLE_VERSION
+    }
+
+    pub fn replacement(&self) -> Option<&Replacement> {
+        self.replacement.as_ref()
+    }
+
+    /// A bounded list of field names for app capability context. Values stay on the host.
+    pub fn state_fields(&self) -> impl Iterator<Item = &str> {
+        self.initial.0.keys().map(String::as_str)
+    }
+
+    /// An explicitly saved snapshot contains finite numbers and booleans only.
+    pub fn saved_settings(&self, state: &State) -> serde_json::Value {
+        serde_json::Value::Object(state.0.iter().filter_map(|(key, value)| {
+            let value = match value {
+                Value::Number(value) => serde_json::Number::from_f64(*value).map(serde_json::Value::Number),
+                Value::Bool(value) => Some(serde_json::Value::Bool(*value)),
+                _ => None,
+            }?;
+            Some((key.clone(), value))
+        }).collect())
+    }
+
+    pub fn restore_settings(&self, state: &mut State, saved: &serde_json::Value) {
+        let Some(saved) = saved.as_object().filter(|fields| fields.len() <= self.limits.state_fields) else { return };
+        for (key, previous) in &mut state.0 {
+            let Some(value) = saved.get(key).and_then(|stored| match previous {
+                Value::Number(_) => stored.as_f64().map(Value::Number),
+                Value::Bool(_) => stored.as_bool().map(Value::Bool),
+                _ => None,
+            }) else { continue };
+            if value.allowed(self.limits) && self.domains.get(key).is_none_or(|domain| domain.allows(&value)) {
+                *previous = value;
+            }
+        }
     }
 
     pub fn root(&self) -> &Node {

@@ -140,9 +140,21 @@ pub fn maybe_cli() -> bool {
         for block in parse_note(&src, false) {
             if matches!(block, Block::Ui { .. }) { legacy_fences += 1; }
             if let Block::Fence { line, lang, body, open } = block && lang == live::LANG {
-                let issue = if open { Some("unclosed ui-live fence".to_owned()) }
-                    else { live::Surface::parse(&body, live::Limits::CHAT).err().map(|e| e.message) };
-                surfaces.push(serde_json::json!({ "line": line, "bytes": body.len(), "error": issue }));
+                let diagnostic = if open {
+                    serde_json::json!({"error": "unclosed ui-live fence", "stage": "structure", "error_line": line})
+                } else {
+                    match live::Surface::parse(&body, live::Limits::CHAT) {
+                        Ok(plan) => serde_json::json!({"error": null, "stage": null, "error_line": null,
+                            "version": if plan.revisable() { live::REVISABLE_VERSION } else { live::VERSION },
+                            "writable": plan.state_fields().take(8).collect::<Vec<_>>(),
+                            "replace": plan.replacement().map(|r| serde_json::json!({"surface": r.surface, "revision": r.revision}))}),
+                        Err(error) => serde_json::json!({"error": error.message, "stage": error.stage.as_str(), "error_line": line + error.line}),
+                    }
+                };
+                let mut diagnostic = diagnostic;
+                diagnostic["line"] = serde_json::json!(line);
+                diagnostic["bytes"] = serde_json::json!(body.len());
+                surfaces.push(diagnostic);
             }
         }
         println!("{}", serde_json::json!({ "surfaces": surfaces, "legacy_fences": legacy_fences }));

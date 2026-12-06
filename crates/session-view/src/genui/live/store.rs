@@ -4,10 +4,12 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use rune::TextEdit;
-use rune_parts::live::{Effect, Error, Event, Limits, State, Surface};
+use rune_parts::live::{Address, Effect, Error, Event, Limits, Revision, State, Surface};
 
 use crate::TimelineHost;
 use opencode_kit::model::{Message, Part};
+
+use super::revision::{IndexCache, Location};
 
 const PLANS: usize = 24;
 const EDITED_SURFACES: usize = 32;
@@ -48,6 +50,8 @@ pub(super) struct Binding {
     pub key: Rc<Key>,
     pub source: Rc<str>,
     pub surface: Rc<Surface>,
+    pub address: Option<Address>,
+    pub inherited: Option<Rc<State>>,
 }
 
 impl Binding {
@@ -70,7 +74,7 @@ impl Binding {
         let Ok(ordinal) = ordinal.parse::<usize>() else {
             return false;
         };
-        host.with_transcript(&self.key.session, |transcript| {
+        let present = host.with_transcript(&self.key.session, |transcript| {
             let shown = transcript.visible_len(host.session_revert(&self.key.session));
             let Some(Message::Assistant(assistant)) = transcript.messages[..shown]
                 .iter()
@@ -91,7 +95,17 @@ impl Binding {
                     rune_parts::live::fence_matches(text, self.key.line, &self.source)
                 })
         })
-        .unwrap_or(false)
+        .unwrap_or(false);
+        if !present {
+            return false;
+        }
+        let Some(address) = &self.address else { return !self.surface.revisable() };
+        let location = Location::new(&self.key.row, self.key.line, &self.source);
+        host.live_ui().and_then(|store| store.revisions(host, &self.key.session)).is_some_and(|index| {
+            index.position(&location).is_some_and(|slot| {
+                index.is_current(slot) && index.get(slot).is_some_and(|entry| &entry.address == address)
+            })
+        })
     }
 }
 
@@ -101,6 +115,7 @@ struct Edited {
     revision: u64,
     last_drag: Option<f64>,
     editors: BTreeMap<(String, Option<usize>), TextEdit>,
+    undo: Option<State>,
 }
 
 /// Bounded per-window state for interactive surfaces, independent of mounted timeline rows.
@@ -110,6 +125,7 @@ pub struct Store {
     edited: VecDeque<Edited>,
     revision: u64,
     detached_editor: TextEdit,
+    pub(super) revisions: IndexCache,
 }
 
 impl Store {
@@ -150,8 +166,13 @@ impl Store {
     }
 
     pub(super) fn state(&self, binding: &Binding) -> State {
-        self.find(binding)
-            .map_or_else(|| binding.surface.initial(), |edit| edit.state.clone())
+        self.find(binding).map_or_else(|| binding.start(), |edit| edit.state.clone())
+    }
+
+    pub(super) fn edited_revision(&self, scope: &Key, entry: &Revision<Location>) -> Option<State> {
+        self.edited.iter().find(|edit| edit.binding.key.origin == scope.origin
+            && edit.binding.key.session == scope.session
+            && edit.binding.address.as_ref() == Some(&entry.address)).map(|edit| edit.state.clone())
     }
 
     pub(super) fn revision(&self, binding: &Binding) -> u64 {
@@ -195,6 +216,22 @@ impl Store {
         self.visit(binding).revision = revision;
     }
 
+    pub(super) fn can_undo(&self, binding: &Binding) -> bool {
+        self.find(binding).is_some_and(|edit| edit.undo.is_some())
+    }
+
+    pub(super) fn undo(&mut self, binding: &Binding) -> bool {
+        let Some(previous) = self.find(binding).and_then(|edit| edit.undo.clone()) else { return false };
+        self.revision = self.revision.wrapping_add(1);
+        let revision = self.revision;
+        let edit = self.visit(binding);
+        edit.state = previous;
+        edit.revision = revision;
+        edit.undo = None;
+        edit.editors.clear();
+        true
+    }
+
     pub(super) fn dispatch(
         &mut self,
         binding: &Binding,
@@ -212,6 +249,7 @@ impl Store {
             return Effect::None;
         }
         let mut state = self.state(binding);
+        let previous = binding.address.as_ref().map(|_| state.clone());
         let clear_editors = matches!(event, Event::Press | Event::Choose(_));
         let effect = binding.surface.dispatch(&mut state, id, index, event);
         if effect == Effect::Changed {
@@ -219,6 +257,7 @@ impl Store {
             let revision = self.revision;
             let edit = self.visit(binding);
             edit.state = state;
+            edit.undo = previous;
             edit.revision = revision;
             if let Some(now) = drag_at {
                 edit.last_drag = Some(now);
@@ -247,14 +286,21 @@ impl Store {
             .filter(|entry| entry.binding.source == binding.source)
             .unwrap_or_else(|| Edited {
                 binding: binding.clone(),
-                state: binding.surface.initial(),
+                state: binding.start(),
                 revision: 0,
                 last_drag: None,
                 editors: BTreeMap::new(),
+                undo: None,
             });
         if self.edited.len() >= EDITED_SURFACES {
             self.edited.pop_front();
         }
         self.edited.push_back_mut(entry)
+    }
+}
+
+impl Binding {
+    fn start(&self) -> State {
+        self.inherited.as_deref().cloned().unwrap_or_else(|| self.surface.initial())
     }
 }

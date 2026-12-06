@@ -212,6 +212,14 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
         drain(s);
     }),
     ("genui-live-v2", |s| { fixture(s, INTERACTIVE_ASK, POISSON_V2); }),
+    ("genui-live-restart", |s| {
+        crate::open_scene(s);
+        s.finish_stream();
+        // The rooted replay needs the actual fence plugin before its first scripted click.
+        if crate::headless() && crate::harness_writes() && !crate::flag("--no-plugins") {
+            crate::plugin_host::boot_builtin(s, "rune-ui");
+        }
+    }),
     ("genui-live-stream", |s| {
         crate::open_scene(s);
         s.finish_stream();

@@ -128,7 +128,8 @@ impl App {
         let model_text = if command.is_none() && !wire.display.trim().is_empty()
             && crate::plugin_host::surfaces::code_block_lang(self, rune_parts::live::LANG)
         {
-            rune_parts::live::with_generation_hint(&text)
+            let revisions = self.kernel.slots.untracked(&crate::app::LIVE_UI).revision_context(self);
+            rune_parts::live::with_generation_hint(&format!("{revisions}{text}"))
         } else {
             text.clone()
         };

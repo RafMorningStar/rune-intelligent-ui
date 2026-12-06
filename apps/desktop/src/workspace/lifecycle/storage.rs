@@ -411,7 +411,9 @@ pub fn start() {
 /// The database for a run with a person at it (or the harness standing in for one, under a
 /// scratch root); none keeps the run in memory.
 fn config() -> Option<StorageConfig> {
-    if !crate::attended() || crate::arg("--fixture").is_some() || crate::demo::requested() {
+    // An explicitly rooted, writable headless replay can exercise restart behavior with a fixture.
+    let isolated_fixture = crate::headless() && crate::harness_writes();
+    if !crate::attended() || (crate::arg("--fixture").is_some() && !isolated_fixture) || crate::demo::requested() {
         return None;
     }
     let mut sidecar = vec![opencode_kit::client::DEFAULT_SERVER.to_owned()];

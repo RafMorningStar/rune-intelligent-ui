@@ -25,3 +25,36 @@ python3 docs/intelligent-ui/evaluation/run.py --report evaluation-run/results.js
 ```
 
 Unrun rendering and unreviewed interaction results have a zero denominator. A `--replay` report is labeled a saved reply replay. It is separate from live generation metrics.
+
+## Phase III controlled runs
+
+The original 32 prompts remain the default regression suite. The 16 new prompts include numeric
+checks and two multi-turn cases. Use the same server, model, skill directory, binary, and renderer
+settings for each comparison. `--compare phase-ii` uses the verbatim Phase II capability hint
+in the control arm. The default control arm uses plain prompts. Repeat this per model and store
+each run in its own directory.
+
+```sh
+python3 docs/intelligent-ui/evaluation/run.py --server http://127.0.0.1:4096 \
+  --directory /path/to/project --model provider/model --suite all --compare phase-ii \
+  --render --out evaluation-provider-model
+```
+
+For revision cases, the runner supplies tokens for a deterministic native replay session when
+the first response contains a version 2 surface. It checks the returned replacement reference
+and, with `--render`, whether the real desktop admits the follow-up document in that replay.
+The benchmark does not modify the model provider's session schema. Human review still determines
+whether the revision preserved the intended choice and improved the answer.
+
+Grade the saved responses independently with a JSON file of case IDs and boolean criteria. The
+supported criteria are `functional`, `numeric`, `interaction`, `revision`, and `ux`. A legacy
+boolean gives the original interaction grade. Example.
+
+```json
+{"sensor-series":{"functional":true,"numeric":false,"interaction":true,"ux":true}}
+```
+
+Provider latency covers submission, completion wait, and reply retrieval. Measurements combining
+generation and render add the time for a separate headless fixture process. These figures are
+not desktop input-to-paint timing. Denominators distinguish attempted, observed, and reviewed
+cases. Fixture-service runs are explicitly labeled deterministic loopback.

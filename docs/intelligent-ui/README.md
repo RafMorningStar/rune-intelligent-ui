@@ -1,6 +1,6 @@
 # Intelligent UI in OpenCode Rune
 
-Phase II adds automatic discovery, a provider evaluation runner, and richer native visualization primitives. See the [Phase II guide](phase-ii.md) for current build and replay commands.
+Phase III keeps the Phase II catalog and adds bounded version 2 replacements, optional saved settings, and a controlled provider evaluation pipeline. See the [Phase III report](phase-iii-report.md) for the current build and replay commands and the [Phase II guide](phase-ii.md) for the original primitives.
 
 Rune renders `ui-live` fences in assistant replies as native interactive surfaces. OpenCode sessions carry the surface as ordinary Markdown text. Models can mix it with the existing `ui` outlines and plain text in the same reply.
 
@@ -61,8 +61,8 @@ python3 rune-ui-verification/desktop.py
 
 ## Behavior and scope
 
-The surface source persists as ordinary assistant text. Mutable values stay local to the window, scoped to the session, timeline row, and fence. Scrolling the row out of view preserves recent edits. A new app process restores the initial values. An edited surface with changed source also starts from its declared defaults. The window retains up to 32 edited surfaces and a bounded cache of decoded documents.
+The surface source persists as ordinary assistant text. Mutable values stay local to the window, scoped to the server, session, timeline row, and fence. Scrolling the row out of view preserves recent edits. A new app process restores the initial values or settings explicitly saved on this device for a version 2 surface. Version 2 replacements in completed replies migrate only compatible fields named in the replacement. The window retains up to 32 edited surfaces and a bounded cache of decoded documents.
 
 The runtime can set state, reset, copy bounded text on a click, or draft context in an empty agent composer. It accepts no filesystem, shell, network, URL, plugin, or agent tool operations. The regular composer handles any request that the user actually submits.
 
-The implemented catalog covers stacked layouts, responsive grids, semantic text and math, form controls, bar and line plots, directed diagrams, ordered numeric trees, and repeated content. A graph can reveal nodes from state and write a selected node ID. The sorting example replays declared snapshots. The ordered tree primitive supports insertion, deletion and stepwise search within five levels. Richer form inputs, scatter plots, and cross-turn document replacement remain open. [Protocol reference](../../skills/rune-ui/LIVE.md) · [Architecture decision](adr/0001-native-surfaces.md) · [Research](research.md)
+The implemented catalog covers stacked layouts, responsive grids, semantic text and math, form controls, bar and line plots, directed diagrams, ordered numeric trees, and repeated content. A graph can reveal nodes from state and write a selected node ID. The sorting example replays declared snapshots. The ordered tree primitive supports insertion, deletion and stepwise search within five levels. Richer form inputs and scatter plots remain open. [Protocol reference](../../skills/rune-ui/LIVE.md) · [Architecture decision](adr/0001-native-surfaces.md) · [Threat model](threat-model.md)

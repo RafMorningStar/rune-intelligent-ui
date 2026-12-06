@@ -229,7 +229,7 @@ impl RowSpec {
                         let code = (!*live && body.contains('`')).then(|| s.code_links_version());
                         let videos = (!*live && opencode_kit::path::mentions_video(body)).then(|| (s.media_store().videos.version(), s.active_session_id().and_then(|id| s.session_directory(id))));
                         let live_ui = body.contains(rune_parts::live::LANG).then(|| {
-                            (s.live_ui_origin(), s.live_ui().map(|store| store.row_revision(s.live_ui_origin(), &t.session, &self.key)), s.live_ui_can_draft())
+                            (s.live_ui_origin(), s.live_ui().map(|store| store.row_revision(s.live_ui_origin(), &t.session, &self.key)), s.live_ui_can_draft(), s.transcript_version(&t.session), s.live_ui_storage_revision())
                         });
                         let scale_bits = crate::scroller::device_scale().to_bits();
                         let look = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), crate::style::hover_none());

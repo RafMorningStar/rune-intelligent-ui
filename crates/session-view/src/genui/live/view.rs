@@ -31,6 +31,7 @@ pub(super) fn draw<S: TimelineHost>(
     width: f32,
     enabled: bool,
     draft: bool,
+    saved: Option<bool>,
     copied: &[String],
 ) -> El {
     let view = View::<S> {
@@ -57,9 +58,49 @@ pub(super) fn draw<S: TimelineHost>(
             None,
             (width - 28.0).max(24.0),
         ))
+        .children(saved.and_then(|saved| view.storage_controls(state, saved)))
+        .children((enabled && store.is_some_and(|store| store.can_undo(binding))).then(|| {
+            let binding = binding.clone();
+            view.button("Undo last edit", false, true).key("undo-edit")
+                .on_press_tx(move |s: &mut S, tx| {
+                    if binding.current(s) && s.code_block_lang(rune_parts::live::LANG) && s.live_ui_mut().undo(&binding) {
+                        tx.instant();
+                    }
+                })
+        }))
 }
 
 impl<S: TimelineHost> View<'_, S> {
+    fn storage_controls(&self, state: &State, saved: bool) -> Option<El> {
+        self.binding.address.as_ref()?;
+        if !saved && self.binding.surface.saved_settings(state).as_object()?.is_empty() {
+            return None;
+        }
+        let binding = self.binding.clone();
+        let forget = binding.clone();
+        Some(row().key("host-settings").gap(6.0).flex_wrap()
+            .child(self.button(if saved { "Update saved settings" } else { "Save settings" }, false, true)
+                .key("save-settings")
+                .help("Save numbers and switches on this device. Text fields are excluded.")
+                .on_press_tx(move |s: &mut S, tx| {
+                    if binding.current(s) && s.code_block_lang(rune_parts::live::LANG) && s.live_ui_can_save()
+                        && let Some((store, address)) = s.live_ui().zip(binding.address.as_ref())
+                    {
+                        let settings = binding.surface.saved_settings(&store.state(&binding));
+                        s.live_ui_save(&address.surface, &address.revision, Some(settings), tx);
+                    }
+                }))
+            .children(saved.then(|| self.button("Forget saved settings", false, true)
+                .key("forget-settings")
+                .on_press_tx(move |s: &mut S, tx| {
+                    if forget.current(s) && s.code_block_lang(rune_parts::live::LANG) && s.live_ui_can_save()
+                        && let Some(address) = &forget.address
+                    {
+                        s.live_ui_save(&address.surface, &address.revision, None, tx);
+                    }
+                }))))
+    }
+
     fn node(
         &self,
         frame: &mut Frame<'_>,

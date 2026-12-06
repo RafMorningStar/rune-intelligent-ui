@@ -84,8 +84,42 @@ Rune v1 implementations that advertise these additions also accept `grid`, `plot
 | `plot` | `label`, `x_label`, `y_label`, numeric `count`, and `series`. Each series has a `label`, `mark` (`bar` or `line`), and numeric `value` evaluated with `index`. Supply one to three series and an optional numeric `selected` index. |
 | `graph.edges[].when` | Optional Boolean expression. An edge also needs two visible endpoints. |
 
-A numeric list is a homogeneous JSON array, such as `[2,4,8]`. Store it directly in state or derive it with `{"op":"range","count":…, "value":…}`. The numeric `value` runs once per bounded index. `{"op":"range_index"}` reads the innermost index and `{"op":"range_index","outer":1}` reads the surrounding range’s index. A chart or repeat `index` retains its own value inside a range. Counts are truncated and clamped to 0–64.
+A numeric list is a homogeneous JSON array, such as `[2,4,8]`. Store it directly in state or derive it with `{"op":"range","count":…, "value":…}`. The numeric `value` runs once per bounded index. Counts are truncated and clamped to 0–64. `{"op":"filter","values":…, "when":…}` preserves the order of a numeric list and keeps items where the boolean predicate is true. Within either operation, `{"op":"range_index"}` reads the innermost index and `{"op":"range_index","outer":1}` reads the surrounding index. A chart or repeat `index` keeps its own value.
 
 `at(list, index)` reads one item. `set_at(list, index, number)` returns an updated list. `count(list)` and `sum(list)` return numbers. Out-of-range access is undefined and renders as unavailable. `sqrt`, `ceil`, and Euclidean `mod` are available for numbers.
 
 Prefer form controls with clear units. Use a shared axis and short series labels for comparisons. Use markup outside the fence for supporting prose. UI text and plot hover labels are plain text.
+
+## Version 2 and conversation revisions
+
+Use version 2 for a complete surface the user may ask to extend. It has the same component and
+expression grammar as version 1. For the first surface, emit version 2 without a `replace` field.
+Rune assigns the surface and revision tokens after it accepts the reply. Clients that only know
+version 1 can still read the surrounding Markdown.
+
+When a user asks to change a surface and Rune supplies a matching reference in
+`<rune-revisions>`, send a complete version 2 document with a `replace` object. Use the exact
+tokens. A replacement schema fragment looks like this.
+
+```json
+{
+  "surface": "00000000000000000000000000000001",
+  "revision": "00000000000000000000000000000002",
+  "migrate": [{"from": "rate", "to": "rate"}]
+}
+```
+
+These tokens are examples. The replacement requires a full `root` and any `state` and `derived`
+definitions it uses. Each migration specifies an old writable field and a unique new writable
+field of the same type. Fields omitted from migration use the new declared defaults. If a
+mapped value falls outside the new domain, the new default applies. A stale token, missing
+migration source, incompatible type, malformed document, or interrupted reply leaves the current
+surface usable. Ask which surface to update if the user request and supplied references are
+ambiguous. Explain the result in prose when references are unavailable.
+
+Version 2 commits after the assistant's step completes and the host validates the entire fence.
+During interaction, Rune may provide its own Undo and Save settings controls. Those controls
+belong to the host. The model-facing action vocabulary remains `set`, `reset`, `copy`, and
+`follow_up`. A user can explicitly save numbers and switches on this device. Text and collections
+stay out of the saved snapshot. The host shares only tokens and writable field names with the
+model.
