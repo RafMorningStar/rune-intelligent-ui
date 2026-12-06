@@ -356,3 +356,79 @@ fn exported_schema_and_prompt_hint_are_available() {
     assert!(prompt.contains("Prefer ordinary Markdown"));
     assert!(prompt.ends_with("</rune-capability>\n\nShow a distribution"));
 }
+
+#[test]
+fn repeated_controls_recheck_bounds_after_collection_shrinks() {
+    let wire = json!({
+        "version": 1,
+        "state": [{"id": "count", "initial": 2}, {"id": "selected", "initial": 0}],
+        "root": {"component": "column", "id": "root", "children": [
+            {"component": "slider", "id": "count-slider", "label": "Items", "state": "count", "min": 0, "max": 2, "step": 1},
+            {"component": "repeat", "id": "items", "count": {"op": "state", "name": "count"}, "child": {
+                "component": "button", "id": "pick", "label": "Pick",
+                "action": {"action": "set", "state": "selected", "value": {"op": "index"}}
+            }}
+        ]}
+    });
+    let surface = parse(&wire.to_string()).unwrap();
+    let mut state = surface.initial();
+    assert_eq!(
+        surface.dispatch(&mut state, "pick", Some(1), Event::Press),
+        Effect::Changed
+    );
+    assert_eq!(field(&surface, &state, "selected"), Value::Number(1.0));
+    assert_eq!(
+        surface.dispatch(&mut state, "count-slider", None, Event::Slide(0.0)),
+        Effect::Changed
+    );
+    assert_eq!(
+        surface.dispatch(&mut state, "pick", Some(1), Event::Press),
+        Effect::None
+    );
+    assert_eq!(
+        surface.dispatch(&mut state, "pick", None, Event::Press),
+        Effect::None
+    );
+}
+
+#[test]
+fn poisson_plot_switches_between_reactive_pmf_and_cdf() {
+    use rune_parts::live::Node;
+    let surface = fixture("phase-ii/poisson");
+    let mut state = surface.initial();
+    let Node::Section { children, .. } = surface.root() else {
+        panic!("expected section")
+    };
+    let plots: Vec<_> = children
+        .iter()
+        .filter_map(|node| match node {
+            Node::Plot { series, .. } => Some((node, &series[0].value)),
+            _ => None,
+        })
+        .collect();
+    let [(pmf, probability), (cdf, cumulative)] = plots[..] else {
+        panic!("expected two plots")
+    };
+    let mut frame = surface.frame(&state);
+    assert!(frame.visible(pmf, None));
+    assert!(!frame.visible(cdf, None));
+    let mass = frame
+        .evaluate(probability, Some(3))
+        .unwrap()
+        .number()
+        .unwrap();
+    assert!((mass - 0.195_366_814_813_164_56).abs() < 1e-12);
+    assert_eq!(
+        surface.dispatch(&mut state, "mode", None, Event::Choose(1)),
+        Effect::Changed
+    );
+    let mut frame = surface.frame(&state);
+    assert!(frame.visible(cdf, None));
+    assert!(!frame.visible(pmf, None));
+    let total = frame
+        .evaluate(cumulative, Some(3))
+        .unwrap()
+        .number()
+        .unwrap();
+    assert!((total - 0.433_470_120_366_708_96).abs() < 1e-12);
+}
