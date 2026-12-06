@@ -34,6 +34,14 @@ Use `evaluation.py --corpus-only` for the corpus check without a built binary. T
 deterministic service and real Rune validation. The native scripts use deterministic assistant text.
 Live model evaluation uses the separate `docs/intelligent-ui/evaluation/run.py` procedure and configured OpenCode providers.
 
+To exercise the production CLI handler without building the renderer, compile the companion's
+`validator` example and pass it to the loopback check.
+
+```sh
+cargo +1.99.1 build --locked --manifest-path rune-ui-verification/Cargo.toml --example validator
+python3 rune-ui-verification/evaluation.py --binary rune-ui-verification/target/debug/examples/validator
+```
+
 If Zig cannot download dependencies through a proxy on Linux x86_64, the companion
 `prepare-ghostty-linux.sh` stages the pinned dependencies with curl and verifies Zig's package
 hashes before building. Use its resulting archive with the same desktop build command.

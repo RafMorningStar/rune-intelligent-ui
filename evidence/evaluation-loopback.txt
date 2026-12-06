@@ -1,0 +1,3 @@
+Evaluation corpus has 32 unique cases across eight categories
+spinner
+Loopback pagination, scoped request, diagnostics, repair, and token accounting passed
