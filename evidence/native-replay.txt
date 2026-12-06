@@ -1,0 +1,6 @@
+CLI validated 13 examples, rejected the malformed action, and exposed skill topics and schema
+Phase I Poisson keyboard, pointer drag, reset, and narrow sizing passed
+Phase II Poisson plots, adaptive range, PMF/CDF, native math, grid wrapping, and both themes passed
+Configuration input, choice, switch, and copy feedback passed
+Tree insertion, graph expansion and reviewable draft, and sorting steps passed
+Streaming, simultaneous surfaces, interrupted and invalid fallbacks, ordinary Markdown, and legacy outline passed

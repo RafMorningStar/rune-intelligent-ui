@@ -91,7 +91,14 @@ def run(binary, out):
                   screenshot=True, theme="light")
     visible(cdf, "0.4334701", "Cumulative probability", "Std. deviation")
     assert find(cdf, "math")["role"] == "img"
-    print("Phase II Poisson plots, PMF/CDF, native math, and both themes passed", flush=True)
+    assert find(pmf, "lambda-range")["rect"][1] == find(pmf, "count-range")["rect"][1]
+    grid = capture("poisson-v2-narrow", "genui-live-v2", size="320x1040")
+    assert find(grid, "lambda-range")["rect"][1] < find(grid, "count-range")["rect"][1]
+    extended = capture("poisson-expanded-range", "genui-live-v2", at=1.3,
+                       events=[tap(0.5, "count-range"), key(0.7, "End")])
+    visible(extended, "Event count 40")
+    assert find(extended, "point-40")["role"] == "img"
+    print("Phase II Poisson plots, adaptive range, PMF/CDF, native math, grid wrapping, and both themes passed", flush=True)
 
     form = capture("form", "genui-config")
     entry = [point(0.5, find(form, "input")), typed(0.6, "server"), tap(0.88, "choice-1"), tap(1.02, "debug")]
