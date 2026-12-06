@@ -1,0 +1,112 @@
+warning: unused import: `HEADER_H`
+  --> crates/opencode-code-view/src/diff/chrome.rs:15:37
+   |
+15 | use crate::{BAR_W, CodeLook, GAP_H, HEADER_H, LINE_H, NOTE_H, expand_tabs};
+   |                                     ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `opencode-code-view` (lib) generated 1 warning (run `cargo fix --lib -p opencode-code-view` to apply 1 suggestion)
+warning: unused import: `base64::Engine as _`
+  --> crates/browser-pane/src/cookies/sources.rs:18:5
+   |
+18 | use base64::Engine as _;
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `chromium_def` is never used
+  --> crates/browser-pane/src/cookies/sources.rs:68:4
+   |
+68 | fn chromium_def(id: &'static str, name: &'static str, root: PathBuf) -> Definition {
+   |    ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `os_crypt` is never read
+   --> crates/browser-pane/src/cookies/sources.rs:502:5
+    |
+498 | struct LocalState {
+    |        ---------- field in this struct
+...
+502 |     os_crypt: Option<LocalStateOsCrypt>,
+    |     ^^^^^^^^
+
+warning: field `encrypted_key` is never read
+   --> crates/browser-pane/src/cookies/sources.rs:520:5
+    |
+518 | struct LocalStateOsCrypt {
+    |        ----------------- field in this struct
+519 |     #[serde(default)]
+520 |     encrypted_key: Option<String>,
+    |     ^^^^^^^^^^^^^
+
+warning: `browser-pane` (lib) generated 4 warnings (run `cargo fix --lib -p browser-pane` to apply 1 suggestion)
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> features/files/src/view.rs:402:81
+    |
+402 | ..._mut(|m| drop(m.insert(watched.clone(), [at.offset[1], at.viewport[1], at.max[1]]))));
+    |             ^^^^^--------------------------------------------------------------------^
+    |                  |
+    |                  argument has type `Option<[f32; 3]>`
+    |
+    = note: use `let _ = ...` to ignore the expression or result
+    = note: `#[warn(dropping_copy_types)]` on by default
+
+warning: `opencode-feature-files` (lib) generated 1 warning
+warning: variable does not need to be mutable
+   --> features/subagents/src/reply.rs:115:9
+    |
+115 |     let mut sep = |s: El, n: &mut usize| -> El {
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `opencode-feature-subagents` (lib) generated 1 warning (run `cargo fix --lib -p opencode-feature-subagents` to apply 1 suggestion)
+warning: unused import: `rune_theme_opencode::icons as ic`
+  --> features/settings/src/search/mod.rs:13:5
+   |
+13 | use rune_theme_opencode::icons as ic;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `opencode-feature-settings` (lib) generated 1 warning (run `cargo fix --lib -p opencode-feature-settings` to apply 1 suggestion)
+   Compiling opencode-desktop v0.0.1 (/workspace/opencode-rune/apps/desktop)
+warning: unused import: `opencode_plugin_spec as spec`
+  --> apps/desktop/src/plugin_host/runtime/dormant.rs:33:5
+   |
+33 | use opencode_plugin_spec as spec;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `BRIDGE`
+ --> apps/desktop/src/session/pages/machines.rs:4:5
+  |
+4 |     BRIDGE, Bridge, BridgeEffect, BridgeEvent, HOLD, Histories, History, HistoryEffect, HistoryEvent, Key, LATEST, OpenEvent, Stall,
+  |     ^^^^^^
+
+warning: function `set_fixture` is never used
+  --> apps/desktop/src/session/meta/flags.rs:98:15
+   |
+98 | pub(crate) fn set_fixture(s: &mut App, directory: Option<String>, name: &str, enabled: bool) {
+   |               ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `open_project_menu` is never used
+   --> apps/desktop/src/shell/view/home/projects.rs:224:15
+    |
+224 | pub(crate) fn open_project_menu(s: &mut App, id: &str, anchor: String, tx: &mut Tx) {
+    |               ^^^^^^^^^^^^^^^^^
+
+warning: `opencode-desktop` (lib) generated 4 warnings (run `cargo fix --lib -p opencode-desktop` to apply 2 suggestions)
+warning: linker stderr: link order: 20176 of 24708 listed functions are in this build (21130 symbols)
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `opencode-desktop` (bin "opencode-desktop") generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 56.44s

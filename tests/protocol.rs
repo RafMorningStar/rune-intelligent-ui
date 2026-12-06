@@ -1,4 +1,4 @@
-use rune_parts::live::{Effect, Event, Expr, Limits, State, Surface, Value, fence_matches};
+use rune_parts::live::{Effect, Event, Expr, Limits, Node, State, Surface, Value, fence_matches};
 use rune_parts::{Block, parse_note};
 use serde_json::{Value as Json, json};
 use std::{fs, path::Path};
@@ -42,6 +42,108 @@ fn press(surface: &Surface, state: &mut State, id: &str) -> Effect {
 }
 
 #[test]
+fn linked_list_selection_and_optional_pointer_are_independent() {
+    let surface = fixture("phase-ii/linked-lists");
+    let Node::Section { children, .. } = surface.root() else {
+        panic!("expected the fixture's section");
+    };
+    let Node::Graph { edges, .. } = &children[1] else {
+        panic!("expected the pointer diagram");
+    };
+    let shortcut = edges
+        .iter()
+        .find(|edge| edge.from == "a" && edge.to == "x")
+        .and_then(|edge| edge.when.as_ref())
+        .expect("optional skip pointer");
+    let mut state = surface.initial();
+    assert_eq!(
+        surface.frame(&state).evaluate(shortcut, None),
+        Some(Value::Bool(false))
+    );
+    assert_eq!(
+        surface.dispatch(&mut state, "shortcut", None, Event::Toggle),
+        Effect::Changed
+    );
+    assert_eq!(
+        surface.dispatch(&mut state, "nodes", None, Event::SelectVertex(3)),
+        Effect::Changed
+    );
+    assert_eq!(field(&surface, &state, "selected"), Value::Text("x".into()));
+    assert_eq!(
+        surface.frame(&state).evaluate(shortcut, None),
+        Some(Value::Bool(true))
+    );
+}
+
+#[test]
+fn saved_round_robin_trace_matches_independent_schedule() {
+    let surface = fixture("phase-ii/scheduler");
+    let Node::Section { children, .. } = surface.root() else {
+        panic!("expected the fixture's section");
+    };
+    let Node::Plot { series, .. } = &children[1] else {
+        panic!("expected the remaining-work plot");
+    };
+    let mut state = surface.initial();
+    let mut work = [5_u32, 3, 2];
+    let mut queue = std::collections::VecDeque::from([0, 1, 2]);
+    loop {
+        let mut frame = surface.frame(&state);
+        for (job, ticks) in work.iter().enumerate() {
+            assert_eq!(
+                frame.evaluate(&series[0].value, Some(job)),
+                Some(Value::Number(f64::from(*ticks)))
+            );
+        }
+        let Some(job) = queue.pop_front() else { break };
+        assert_eq!(press(&surface, &mut state, "next"), Effect::Changed);
+        work[job] = work[job].saturating_sub(2);
+        if work[job] > 0 {
+            queue.push_back(job);
+        }
+    }
+    assert_eq!(press(&surface, &mut state, "next"), Effect::None);
+}
+
+#[test]
+fn compound_interest_matches_yearly_accumulation_after_each_edit() {
+    let surface = fixture("phase-ii/interest");
+    let Node::Section { children, .. } = surface.root() else {
+        panic!("expected the fixture's section");
+    };
+    let Node::Text { value, .. } = &children[1] else {
+        panic!("expected the balance readout");
+    };
+    let mut state = surface.initial();
+    for (control, input) in [
+        ("amount", 2300.0),
+        ("deposit", 450.0),
+        ("apr", 0.0),
+        ("horizon", 20.0),
+        ("apr", 6.25),
+    ] {
+        assert_eq!(
+            surface.dispatch(&mut state, control, None, Event::Slide(input)),
+            Effect::Changed
+        );
+        let mut frame = surface.frame(&state);
+        let principal = frame.get("principal").unwrap().number().unwrap();
+        let contribution = frame.get("annual").unwrap().number().unwrap();
+        let rate = frame.get("rate").unwrap().number().unwrap() / 100.0;
+        let years = frame.get("years").unwrap().number().unwrap() as u32;
+        let expected = (0..years).fold(principal, |balance, _| {
+            balance * (1.0 + rate) + contribution
+        });
+        assert_eq!(
+            frame.evaluate(value, None),
+            Some(Value::Text(format!(
+                "Projected ending balance  ${expected:.2}"
+            )))
+        );
+    }
+}
+
+#[test]
 fn both_phases_parse_and_compute_initial_frames() {
     for name in [
         "poisson",
@@ -79,7 +181,7 @@ fn malformed_fields_versions_and_capabilities_are_rejected() {
     ] {
         assert!(parse(&document(root).to_string()).is_err());
     }
-    assert!(parse(r#"{"version":2,"root":{"component":"divider","id":"x"}}"#).is_err());
+    assert!(parse(r#"{"version":3,"root":{"component":"divider","id":"x"}}"#).is_err());
 }
 
 #[test]

@@ -1,0 +1,8 @@
+Phase II baseline (78dc91a)
+samples=7 iterations=2000 unit=us/operation statistic=min,median,max
+parse_and_validate=29.729,36.582,40.369
+slider_and_41_values=12.512,13.161,14.335
+Phase III candidate
+samples=7 iterations=2000 unit=us/operation statistic=min,median,max
+parse_and_validate=34.543,38.812,60.675
+slider_and_41_values=13.574,14.194,16.307

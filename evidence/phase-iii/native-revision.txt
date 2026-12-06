@@ -1,0 +1,3 @@
+Native streamed replacement preserved the edited value and retired its predecessor
+Native stale replacement left the current controls usable
+Native local undo, explicit save, restart restoration, and forgetting settings passed

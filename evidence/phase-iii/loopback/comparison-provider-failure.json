@@ -1,0 +1,214 @@
+{
+  "source": "deterministic loopback",
+  "model": {
+    "providerID": "local",
+    "id": "fixture"
+  },
+  "comparison": "plain",
+  "comparison_metrics": {
+    "completed": 0,
+    "attempted": 1,
+    "valid_protocol": {
+      "passed": 0,
+      "total": 0
+    },
+    "structural_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "semantic_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "successful_native_render": {
+      "passed": 0,
+      "total": 0
+    },
+    "all_protocol_valid_rendered": {
+      "passed": 0,
+      "total": 0
+    },
+    "functional_interaction": {
+      "passed": 0,
+      "total": 0
+    },
+    "appropriate_selection": {
+      "passed": 0,
+      "total": 0
+    },
+    "unnecessary_ui": {
+      "passed": 0,
+      "total": 0
+    },
+    "recovery": {
+      "passed": 0,
+      "total": 0
+    },
+    "mean_output_token_overhead": null,
+    "token_pairs": 0,
+    "latency_ms_median": null,
+    "latency_samples": 0,
+    "generation_and_render_ms_median": null,
+    "generation_and_render_samples": 0,
+    "followup_protocol_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "correct_replacement_reference": {
+      "passed": 0,
+      "total": 0
+    },
+    "native_revision_acceptance": {
+      "passed": 0,
+      "total": 0
+    },
+    "reviewed_quality": {
+      "functional": {
+        "passed": 0,
+        "total": 0
+      },
+      "numeric": {
+        "passed": 0,
+        "total": 0
+      },
+      "interaction": {
+        "passed": 0,
+        "total": 0
+      },
+      "revision": {
+        "passed": 0,
+        "total": 0
+      },
+      "ux": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "failures": {
+      "provider": 1,
+      "generation": 0,
+      "inspection": 0,
+      "protocol": 0,
+      "render": 0
+    }
+  },
+  "metrics": {
+    "completed": 1,
+    "attempted": 1,
+    "valid_protocol": {
+      "passed": 0,
+      "total": 1
+    },
+    "structural_validity": {
+      "passed": 0,
+      "total": 1
+    },
+    "semantic_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "successful_native_render": {
+      "passed": 0,
+      "total": 0
+    },
+    "all_protocol_valid_rendered": {
+      "passed": 0,
+      "total": 0
+    },
+    "functional_interaction": {
+      "passed": 0,
+      "total": 0
+    },
+    "appropriate_selection": {
+      "passed": 1,
+      "total": 1
+    },
+    "unnecessary_ui": {
+      "passed": 0,
+      "total": 0
+    },
+    "recovery": {
+      "passed": 1,
+      "total": 1
+    },
+    "mean_output_token_overhead": null,
+    "token_pairs": 0,
+    "latency_ms_median": 7.43,
+    "latency_samples": 1,
+    "generation_and_render_ms_median": null,
+    "generation_and_render_samples": 0,
+    "followup_protocol_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "correct_replacement_reference": {
+      "passed": 0,
+      "total": 0
+    },
+    "native_revision_acceptance": {
+      "passed": 0,
+      "total": 0
+    },
+    "reviewed_quality": {
+      "functional": {
+        "passed": 0,
+        "total": 0
+      },
+      "numeric": {
+        "passed": 0,
+        "total": 0
+      },
+      "interaction": {
+        "passed": 0,
+        "total": 0
+      },
+      "revision": {
+        "passed": 0,
+        "total": 0
+      },
+      "ux": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "failures": {
+      "provider": 0,
+      "generation": 0,
+      "inspection": 0,
+      "protocol": 1,
+      "render": 0
+    }
+  },
+  "cases": [
+    {
+      "category": "statistics",
+      "id": "spinner",
+      "prompt": "A fair spinner has 8 sectors, 3 win. Help me explore the chance of exactly k wins across different numbers of spins and see how the distribution shifts.",
+      "expected": "ui",
+      "criterion": "Spin count changes bins and exact probability with correct endpoints.",
+      "output_tokens": 21,
+      "baseline_tokens": null,
+      "rendered": null,
+      "interaction_grade": null,
+      "latency_ms": 7.43,
+      "surfaces": [
+        {
+          "error": "invalid JSON or surface schema near column 127",
+          "stage": "structure",
+          "error_line": 4,
+          "line": 3,
+          "bytes": 128
+        }
+      ],
+      "legacy_fences": 0,
+      "protocol_valid": false,
+      "failure_stage": "protocol",
+      "recovery_valid": true,
+      "recovery_tokens": 24,
+      "baseline": {
+        "error": "HTTPError",
+        "failure_stage": "provider"
+      }
+    }
+  ]
+}

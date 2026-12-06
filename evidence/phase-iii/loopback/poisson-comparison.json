@@ -1,0 +1,225 @@
+{
+  "source": "deterministic loopback",
+  "model": {
+    "providerID": "local",
+    "id": "fixture"
+  },
+  "comparison": "phase-ii",
+  "comparison_metrics": {
+    "completed": 1,
+    "attempted": 1,
+    "valid_protocol": {
+      "passed": 0,
+      "total": 0
+    },
+    "structural_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "semantic_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "successful_native_render": {
+      "passed": 0,
+      "total": 0
+    },
+    "all_protocol_valid_rendered": {
+      "passed": 0,
+      "total": 0
+    },
+    "functional_interaction": {
+      "passed": 0,
+      "total": 0
+    },
+    "appropriate_selection": {
+      "passed": 0,
+      "total": 1
+    },
+    "unnecessary_ui": {
+      "passed": 0,
+      "total": 0
+    },
+    "recovery": {
+      "passed": 0,
+      "total": 0
+    },
+    "mean_output_token_overhead": null,
+    "token_pairs": 0,
+    "latency_ms_median": 4.25,
+    "latency_samples": 1,
+    "generation_and_render_ms_median": null,
+    "generation_and_render_samples": 0,
+    "followup_protocol_validity": {
+      "passed": 0,
+      "total": 0
+    },
+    "correct_replacement_reference": {
+      "passed": 0,
+      "total": 0
+    },
+    "native_revision_acceptance": {
+      "passed": 0,
+      "total": 0
+    },
+    "reviewed_quality": {
+      "functional": {
+        "passed": 0,
+        "total": 0
+      },
+      "numeric": {
+        "passed": 0,
+        "total": 0
+      },
+      "interaction": {
+        "passed": 0,
+        "total": 0
+      },
+      "revision": {
+        "passed": 0,
+        "total": 0
+      },
+      "ux": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "failures": {
+      "provider": 0,
+      "generation": 0,
+      "inspection": 0,
+      "protocol": 0,
+      "render": 0
+    }
+  },
+  "metrics": {
+    "completed": 1,
+    "attempted": 1,
+    "valid_protocol": {
+      "passed": 1,
+      "total": 1
+    },
+    "structural_validity": {
+      "passed": 1,
+      "total": 1
+    },
+    "semantic_validity": {
+      "passed": 1,
+      "total": 1
+    },
+    "successful_native_render": {
+      "passed": 1,
+      "total": 1
+    },
+    "all_protocol_valid_rendered": {
+      "passed": 1,
+      "total": 1
+    },
+    "functional_interaction": {
+      "passed": 0,
+      "total": 0
+    },
+    "appropriate_selection": {
+      "passed": 1,
+      "total": 1
+    },
+    "unnecessary_ui": {
+      "passed": 0,
+      "total": 0
+    },
+    "recovery": {
+      "passed": 0,
+      "total": 0
+    },
+    "mean_output_token_overhead": 11,
+    "token_pairs": 1,
+    "latency_ms_median": 5.48,
+    "latency_samples": 1,
+    "generation_and_render_ms_median": 4258.7699999999995,
+    "generation_and_render_samples": 1,
+    "followup_protocol_validity": {
+      "passed": 1,
+      "total": 1
+    },
+    "correct_replacement_reference": {
+      "passed": 1,
+      "total": 1
+    },
+    "native_revision_acceptance": {
+      "passed": 1,
+      "total": 1
+    },
+    "reviewed_quality": {
+      "functional": {
+        "passed": 0,
+        "total": 0
+      },
+      "numeric": {
+        "passed": 0,
+        "total": 0
+      },
+      "interaction": {
+        "passed": 0,
+        "total": 0
+      },
+      "revision": {
+        "passed": 0,
+        "total": 0
+      },
+      "ux": {
+        "passed": 0,
+        "total": 0
+      }
+    },
+    "failures": {
+      "provider": 0,
+      "generation": 0,
+      "inspection": 0,
+      "protocol": 0,
+      "render": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "poisson-comparison",
+      "category": "revision",
+      "expected": "ui",
+      "prompt": "Explain why arrival counts are sometimes modeled by a Poisson distribution. Let me adjust the event rate and the count and inspect their exact probability.",
+      "followup": "Keep my current controls and add a comparison with a binomial distribution with n=12 and p=lambda/12 when lambda is within range.",
+      "criterion": "The revised surface includes two comparable series, preserves compatible rate and count, and states how binomial probability is computed.",
+      "output_tokens": 21,
+      "baseline_tokens": 10,
+      "rendered": 1,
+      "interaction_grade": null,
+      "latency_ms": 5.48,
+      "surfaces": [
+        {
+          "error": null,
+          "stage": null,
+          "error_line": null,
+          "version": 2,
+          "writable": [
+            "rate"
+          ],
+          "replace": null,
+          "line": 3,
+          "bytes": 460
+        }
+      ],
+      "legacy_fences": 0,
+      "protocol_valid": true,
+      "render_expected": 1,
+      "render_latency_ms": 4253.29,
+      "followup_tokens": 24,
+      "followup_valid": true,
+      "replacement_reference": true,
+      "replacement_native": true,
+      "baseline": {
+        "surfaces": [],
+        "legacy_fences": 0,
+        "protocol_valid": false
+      },
+      "baseline_latency_ms": 4.25
+    }
+  ]
+}

@@ -52,3 +52,31 @@ bash rune-ui-verification/prepare-ghostty-linux.sh "$PWD/rune-build-deps"
   CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 \
   cargo build --locked -p opencode-desktop --no-default-features)
 ```
+
+## Phase III companion
+
+For the Phase III archive, extract this directory beside the Phase III application checkout.
+Keep the source checkout named `opencode-rune`. The source report identifies the prerequisite
+for the cumulative Git bundle. This package retains all Phase II replays and also tests bounded
+list filtering, revision admission and migration, settings restoration, compatibility, and
+diagnostics. Evidence from the Phase III run is under `evidence/phase-iii/`.
+
+```sh
+cargo +1.99.1 test --locked --manifest-path rune-ui-verification/Cargo.toml
+(cd opencode-rune && bash scripts/guardrails.sh)
+python3 rune-ui-verification/evaluation.py --revision --out phase-iii-loopback
+python3 rune-ui-verification/desktop.py --out phase-iii-baseline-replay
+python3 rune-ui-verification/fixtures.py --out phase-iii-fixture-replay
+python3 rune-ui-verification/revision_replay.py --out phase-iii-revision-replay
+cargo +1.99.1 run --locked --release --manifest-path rune-ui-verification/Cargo.toml \
+  --example benchmark -- opencode-rune/docs/intelligent-ui/examples/poisson.md
+```
+
+For the Phase II comparison, extract this companion a second time next to a clean
+`opencode-rune` at `78dc91ae0b2d2ab9906abce51999021df2a4bfe1` and run the same benchmark
+command there. The example uses the same Phase I Poisson document in both checkouts.
+
+The replay scripts require a Linux Vulkan driver and a valid writable `XDG_RUNTIME_DIR`. When
+both hardware and software ICDs are installed, set `VK_DRIVER_FILES` to the manifest for lavapipe
+to reproduce the software-rendered evidence. Each replay requires a new output directory. The
+restart test uses an isolated database below its output directory.

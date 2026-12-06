@@ -1,0 +1,44 @@
+   Compiling rune-ui-verification v0.1.0 (/workspace/rune-ui-verification)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.47s
+     Running tests/collections.rs (target/debug/deps/collections-14677509d46b3091)
+
+running 2 tests
+test filtered_list_is_stable_and_reacts_to_every_slider_value ... ok
+test filter_requires_boolean_predicates_and_shares_the_step_budget ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protocol.rs (target/debug/deps/protocol-c55a8adc500ed603)
+
+running 19 tests
+test bounded_mutations_and_prefixes_do_not_panic ... ok
+test both_phases_parse_and_compute_initial_frames ... ok
+test configuration_copy_requires_valid_input_and_explicit_press ... ok
+test exact_closed_source_controls_fence_authority ... ok
+test compound_interest_matches_yearly_accumulation_after_each_edit ... ok
+test expression_budget_and_arithmetic_failures_remain_value_local ... ok
+test graph_rejects_hidden_targets_and_drafts_without_submission ... ok
+test exported_schema_and_prompt_hint_are_available ... ok
+test linked_list_selection_and_optional_pointer_are_independent ... ok
+test malformed_fields_versions_and_capabilities_are_rejected ... ok
+test matrix_product_changes_when_input_is_edited ... ok
+test poisson_plot_switches_between_reactive_pmf_and_cdf ... ok
+test poisson_recomputes_and_resets_with_isolated_state ... ok
+test repeated_controls_recheck_bounds_after_collection_shrinks ... ok
+test saved_round_robin_trace_matches_independent_schedule ... ok
+test sorting_progress_is_local_and_reversible ... ok
+test state_machine_rejects_transitions_when_controls_are_hidden ... ok
+test tree_inserts_searches_and_deletes_by_path ... ok
+test structural_and_payload_limits_are_enforced ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/revisions.rs (target/debug/deps/revisions-32b0923639c86b00)
+
+running 4 tests
+test diagnostics_distinguish_shape_semantics_and_resources ... ok
+test revision_preserves_state_and_invalidates_old_callbacks_by_position ... ok
+test revision_rejects_missing_or_wrong_types_and_defaults_changed_domains ... ok
+test saved_settings_drop_text_and_revalidate_corrupt_or_incompatible_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

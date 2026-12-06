@@ -1,0 +1,7 @@
+Evaluation corpus has 32 unique cases across eight categories
+spinner
+Loopback pagination, scoped request, diagnostics, repair, and token accounting passed
+spinner
+Failed comparison counted without discarding a completed candidate
+poisson-comparison
+Controlled Phase II comparison and native acceptance of a mock revision passed

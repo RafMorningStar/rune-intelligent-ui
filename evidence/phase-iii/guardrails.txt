@@ -1,0 +1,50 @@
+==> arch-check
+arch check: ok (29 features, 28 crates, 6 apps/desktop/src root files, 94/94 effective App fields [56 direct, 9 wrappers -> 47 subfields], 0 cycles, 0 files >800 in desktop/features/crates, 0 crate::* wildcards)
+==> file-size
+  1483  warn   apps/browser-engine/src/extensions/cdp.rs
+  1479  warn   apps/browser-engine/src/engine.rs
+  1479  warn   crates/browser-pane/src/client/mod.rs
+  1463  warn   apps/browser-engine/src/handlers.rs
+  1458  warn   apps/browser-engine/src/context.rs
+  1428  warn   apps/browser-engine/src/extensions/mod.rs
+  1362  warn   apps/browser-engine/src/engine/extensions.rs
+  1278  warn   apps/browser-engine/src/cdp_ledger.rs
+  1277  warn   apps/browser-engine/src/cookies.rs
+  1259  warn   crates/browser-pane/src/protocol.rs
+  1244  warn   apps/browser-engine/src/extensions/rpc.rs
+  1211  warn   apps/browser-engine/src/frame_authority.rs
+  1163  warn   crates/browser-pane/src/transport.rs
+  1144  warn   apps/browser-engine/src/prompts.rs
+  1141  warn   crates/opencode-plugin-spec/src/generated/data.rs
+   999  warn   apps/browser-engine/src/preview/mod.rs
+   945  warn   crates/browser-pane/src/extensions.rs
+   904  warn   crates/browser-pane/src/prompts/mod.rs
+   894  warn   apps/browser-engine/src/wire.rs
+   892  warn   crates/browser-pane/src/find.rs
+   886  warn   apps/browser-engine/src/preview/handler.rs
+   879  warn   apps/browser-engine/src/input_guard.rs
+   866  warn   crates/browser-pane/src/prefetch.rs
+   850  warn   crates/opencode-plugin-spec/src/generated/enums.rs
+   834  warn   apps/browser-engine/src/lib.rs
+over 800: 25, over 1500: 0, errors: 0, warnings: 25
+==> folder-shape
+folder shape: families: 0, folders over 40: 0, errors: 0, warnings: 0
+==> dialog-size
+dialog size: errors: 0
+==> tables-check
+  INFO   stories: 118 registered, 118 ordered
+  INFO   commands: 63 registered, 63 unique order slots
+  INFO   rune i18n: 62 locales vs en.json (456 keys), coverage 26%-99% (median 64%, lowest dz.json 118/456)
+  INFO   plugin spec: 15 generated files match contract.json 1.13
+tables check: ok
+==> plugin-props
+plugin props: 970 ui calls, 830 props tables checked; 0 unknown prop use(s): 0 covered by 0 listed line(s), 0 not listed; 0 error(s)
+==> external-open
+external open: errors: 0
+==> net-trust
+net trust: errors: 0
+==> engine-revision
+engine-revision: ok (ENGINE_REVISION 29; 88 input files under apps/browser-engine, crates/browser-policy, crates/browser-pane/src/device.rs match scripts/guardrails/engine-inputs.txt)
+==> cursor-allow
+cursor allow-list: 79 entries, 92 calls, errors: 0
+guardrails: ok (10/10 passed in 9.8s)
