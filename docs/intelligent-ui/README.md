@@ -50,7 +50,7 @@ target/debug/opencode-desktop --live
 
 ## Verification
 
-The sibling `rune-ui-verification` package contains the automated protocol assertions, a focused timing program, and the Linux desktop replay. The replay runs the actual transcript scenes, validates the skill examples through the binary, and checks the native control and chart updates. The protocol suite checks the clipboard payload. The headless desktop checks the app’s copy confirmation.
+The sibling `rune-ui-verification` checkout contains the reconstructed protocol assertions, evaluation checks, and Linux desktop replay. The replay runs the actual transcript scenes, validates the skill examples through the binary, and checks the native control and chart updates. The protocol suite checks the clipboard payload. The headless desktop checks the app’s copy confirmation. [Companion checkout and recovery results](recovery-verification.md)
 
 From the workspace containing both folders, run the checks after building Desktop.
 

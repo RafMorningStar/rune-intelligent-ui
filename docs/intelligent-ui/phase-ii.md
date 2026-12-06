@@ -20,16 +20,17 @@ done
 
 The Poisson explorer shows a discrete PMF, a CDF, adaptive domain, selected point, descriptive statistics, TeX, and reset. `examples/phase-ii/` also covers a binomial comparison, shared-tail lists, matrix multiplication, a fixed round-robin trace, compound interest, breadth-first traversal, and a three-state pump. These are deterministic protocol documents. The scheduling and traversal examples present concrete traces. The matrix and distributions compute their values as inputs change.
 
-To recover the deliverables in a fresh checkout based on `5dc7b9b`, run `git apply --check /path/to/rune-intelligent-ui.patch` and then `git apply /path/to/rune-intelligent-ui.patch` from the checkout. From its parent directory, run `tar -xzf /path/to/rune-ui-verification.tar.gz` to restore the companion suite beside `opencode-rune`. The sibling layout keeps automated assertions outside the upstream checkout in accordance with its contribution policy. Run the verification commands from that parent directory.
+The post-recovery gate records the source hashes, asset inventory and observed results. Clone the reconstructed companion suite from the separately maintained `rune-verification` branch into a sibling checkout. This keeps automated assertions outside the application checkout in accordance with the upstream contribution policy. Run the verification commands from the parent directory. [Recovery verification report](recovery-verification.md)
 
 ```sh
+git clone --single-branch --branch rune-verification \
+  https://github.com/RafMorningStar/rune-intelligent-ui.git rune-ui-verification
 cargo +1.99.1 test --locked --manifest-path rune-ui-verification/Cargo.toml
 python3 rune-ui-verification/evaluation.py
-python3 rune-ui-verification/desktop.py --snapshot poisson-v1.png --phase-ii-snapshot poisson-after.png \
-  --light-snapshot poisson-cdf.png
+python3 rune-ui-verification/desktop.py --out rune-replay
 ```
 
-The companion suite checks structural mutations, depth and size limits, removal and replacement of source fences, typed expressions, isolated state, and calculations. The loopback contract check covers request handling, repair, and token accounting. The desktop replay exercises the original Rune transcript scenarios plus the new plot, keyboard and pointer input, and typeset math. The original Poisson screenshot comes from the Phase I capture. The replay can reproduce that v1 scene alongside the two Phase II views.
+The companion suite checks structural mutations, depth and size limits, removal and replacement of source fences, typed expressions, isolated state, and calculations. The loopback contract check covers request handling, repair, and token accounting. The desktop replay exercises the original Rune transcript scenarios plus the new plot, keyboard and pointer input, and typeset math. It captures the v1 scene alongside two Phase II views when a native renderer is available.
 
 To exercise every new fixture through the native evaluation path, run from the checkout with the same Vulkan driver.
 
